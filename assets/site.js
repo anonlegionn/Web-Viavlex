@@ -6,16 +6,6 @@
   document.addEventListener('pointerdown', event => {
     if (menu.open && !menu.contains(event.target)) menu.open = false;
   });
-  // Keep the file copy navigable while serving clean URLs on the hosted site.
-  if (/^https?:$/.test(location.protocol)) {
-    for (const link of document.querySelectorAll('a[href]')) {
-      const url = new URL(link.href);
-      if (url.origin === location.origin && url.pathname.endsWith('/index.html')) {
-        url.pathname = url.pathname.slice(0, -10);
-        link.href = url.href;
-      }
-    }
-  }
   const scene = document.getElementById('scene');
   if (scene) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -69,6 +59,13 @@
   }
   const railButton = document.querySelector('[data-rail-button]');
   if (railButton) {
+    const track = document.querySelector('.railtrack');
+    const copy = track.firstElementChild.cloneNode(true);
+    copy.removeAttribute('aria-label');
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelectorAll('img').forEach(image => { image.alt = ''; });
+    track.append(copy);
+    track.classList.add('running');
     railButton.hidden = false;
     railButton.addEventListener('click', () => {
       const paused = railButton.closest('.clientrail').classList.toggle('paused');
